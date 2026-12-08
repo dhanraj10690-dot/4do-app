@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>4.Do - Eisenhower Matrix & Background Alarm</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #faf9f0;
+      --text-main: #1c1511;
+      --border-main: #111111;
+      --card-frame: #ffffff;
+      --pill-bg: #ffffff;
+      --select-bg: #f0efe6;
+      --modal-bg: #ffffff;
+      --q1-bg: #b7d754;
+      --q2-bg: #f17561;
+      --q3-bg: #54c4c4;
+      --q4-bg: #f8e45c;
+    }
+
+    body.dark-theme {
+      --bg-color: #121316;
+      --text-main: #f3f4f6;
+      --border-main: #3a3d45;
+      --card-frame: #1e2025;
+      --pill-bg: #1e2025;
+      --select-bg: #2c2f36;
+      --modal-bg: #1e2025;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg-color);
+      display: flex;
+      flex-direction: column;
+      color: var(--text-main);
+      user-select: none;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px 6px 14px;
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-icon {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      background: none;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      border-radius: 8px;
+    }
+
+    .app-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: 0.4px;
+    }
+
+    .left-drawer {
+      position: fixed;
+      top: 0;
+      left: -320px;
+      width: 310px;
+      max-width: 88vw;
+      height: 100dvh;
+      background: var(--modal-bg);
+      border-right: 2.5px solid var(--border-main);
+      z-index: 4000;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+      transition: left 0.3s ease;
+      box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+    }
+
+    .left-drawer.active { left: 0; }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      border-bottom: 1.5px solid rgba(128,128,128,0.3);
+      padding-bottom: 8px;
+    }
+
+    .drawer-title { font-size: 14px; font-weight: 800; }
+    .drawer-close { background: none; border: none; font-size: 18px; font-weight: 800; cursor: pointer; color: var(--text-main); }
+
+    .drawer-section-title { font-size: 10px; font-weight: 800; text-transform: uppercase; opacity: 0.7; margin-bottom: 6px; }
+    .drawer-filters { display: flex; gap: 4px; margin-bottom: 8px; flex-wrap: wrap; }
+    .drawer-filter-btn { padding: 5px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; border: 1.5px solid var(--border-main); background: var(--select-bg); color: var(--text-main); cursor: pointer; }
+    .drawer-filter-btn.active { background: #111; color: #fff; }
+
+    .drawer-date-filter { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
+    .drawer-date-filter input { flex: 1; padding: 5px 8px; border-radius: 6px; border: 1.5px solid var(--border-main); background: var(--select-bg); color: var(--text-main); font-size: 11px; font-weight: 700; outline: none; }
+    .drawer-date-clear { padding: 5px 8px; border-radius: 6px; border: 1.5px solid var(--border-main); background: #e53935; color: #fff; font-size: 10px; font-weight: 800; cursor: pointer; }
+
+    .drawer-task-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .drawer-task-card { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 10px; border: 2px solid #111; color: #111; }
+    .drawer-card-q1 { background-color: var(--q1-bg); }
+    .drawer-card-q2 { background-color: var(--q2-bg); }
+    .drawer-card-q3 { background-color: var(--q3-bg); }
+    .drawer-card-q4 { background-color: var(--q4-bg); }
+    .drawer-card-meta { font-size: 9px; font-weight: 800; display: flex; justify-content: space-between; border-top: 1px solid rgba(0,0,0,0.15); padding-top: 3px; }
+
+    .matrix-wrapper {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 20px 14px 1fr;
+      grid-template-rows: 1fr 14px 20px;
+      align-items: center;
+      justify-items: center;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 2px 10px 2px 6px;
+      min-height: 0;
+    }
+
+    .y-label {
+      grid-column: 1; grid-row: 1;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 11px; font-weight: 800; letter-spacing: 2px;
+    }
+
+    .y-arrow {
+      grid-column: 2; grid-row: 1;
+      width: 3px; height: 95%;
+      background-color: var(--text-main);
+      position: relative;
+      border-radius: 2px;
+    }
+
+    .y-arrow::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: -3.5px;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-bottom: 7px solid var(--text-main);
+    }
+
+    .quadrant-grid {
+      grid-column: 3; grid-row: 1;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 8px; width: 100%; height: 100%; min-height: 0;
+    }
+
+    .quadrant-box {
+      border: 2.5px solid var(--border-main);
+      background-color: var(--card-frame);
+      border-radius: 14px; padding: 3.5px;
+      display: flex; overflow: hidden; position: relative;
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .quadrant-box:active:not(.expanded) {
+      transform: scale(0.96);
+    }
+
+    .box-inner {
+      flex: 1; border-radius: 9px;
+      padding: 8px 7px 7px 8px;
+      display: flex; flex-direction: column; overflow: hidden; position: relative;
+      transition: background-color 0.25s ease;
+    }
+
+    .q1 .box-inner { background-color: var(--q1-bg); }
+    .q2 .box-inner { background-color: var(--q2-bg); }
+    .q3 .box-inner { background-color: var(--q3-bg); }
+    .q4 .box-inner { background-color: var(--q4-bg); }
+
+    .quadrant-box.expanded {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      width: 92vw;
+      max-width: 420px;
+      height: 82dvh;
+      z-index: 1000;
+      border-radius: 26px;
+      border: 3px solid #fff;
+      padding: 6px;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.75);
+      cursor: default;
+      animation: boxPopExpand 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes boxPopExpand {
+      0% { transform: translate(-50%, -50%) scale(0.86); opacity: 0.85; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+
+    .quadrant-box.expanded .box-inner {
+      background-image: linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 45%);
+      border-radius: 20px;
+      padding: 12px 10px 10px 12px;
+    }
+
+    .backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(8, 10, 16, 0.78); z-index: 999;
+    }
+    .backdrop.active { display: block; }
+
+    .picker-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 9750;
+    }
+    .picker-backdrop.active { display: block; }
+
+    .close-zoom-btn {
+      display: none; position: absolute; top: 10px; right: 10px;
+      background: #111; color: #fff; border: 2px solid rgba(255,255,255,0.7);
+      width: 34px; height: 34px; border-radius: 50%; font-size: 19px; font-weight: 800; cursor: pointer;
+      z-index: 5;
+    }
+    .quadrant-box.expanded .close-zoom-btn { display: flex; align-items: center; justify-content: center; }
+
+    .q-header { text-align: center; margin-bottom: 7px; flex-shrink: 0; }
+    .q-title { font-size: 13px; font-weight: 800; color: #111; }
+    .q-subtitle { font-size: 8.5px; font-weight: 800; color: #1a1512; text-transform: uppercase; line-height: 1.2; }
+
+    .task-list {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 2px;
+    }
+
+    .task-item {
+      display: flex; align-items: flex-start; gap: 6px; font-size: 11px;
+      background: rgba(255, 255, 255, 0.45); padding: 5px 6px; border-radius: 7px;
+      color: #111;
+    }
+    .quadrant-box.expanded .task-item { font-size: 14px; padding: 9px 11px; }
+
+    .round-check {
+      appearance: none; -webkit-appearance: none;
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid #1c1511; background: rgba(255,255,255,0.6);
+      margin-top: 2px; cursor: pointer; flex-shrink: 0; position: relative;
+    }
+    .round-check:checked { background-color: #111; border-color: #111; }
+    .round-check:checked::after {
+      content: '✓';
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -52%);
+    }
+
+    .task-details { flex: 1; min-width: 0; word-break: break-word; }
+    .task-text { color: #111; font-weight: 700; line-height: 1.25; }
+    .task-text.completed { text-decoration: line-through; opacity: 0.6; }
+    .task-meta { font-size: 8.5px; font-weight: 800; color: #1a1512; margin-top: 3px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    .task-actions { display: flex; gap: 3px; flex-shrink: 0; }
+    .task-actions button { background: rgba(255,255,255,0.5); border: 1px solid rgba(0,0,0,0.2); border-radius: 5px; padding: 1px 4px; font-size: 10px; font-weight: 800; cursor: pointer; color: #111; }
+
+    .zoom-add-bar { display: none; align-items: center; gap: 5px; margin-top: 10px; padding-top: 8px; border-top: 1.5px solid rgba(0,0,0,0.15); }
+    .quadrant-box.expanded .zoom-add-bar { display: flex; }
+    .zoom-input-pill { flex: 1; min-width: 130px; display: flex; align-items: center; background: rgba(255,255,255,0.95); border: 2px solid #111; border-radius: 22px; padding: 4px 6px 4px 10px; gap: 4px; }
+    .zoom-input-pill input[type="text"] { flex: 1; min-width: 0; border: none; background: transparent; font-size: 13px; font-weight: 700; outline: none; color: #111; }
+    .zoom-time-input { border: none; background: #f0efe6; color: #111; border-radius: 8px; padding: 3px 4px; font-size: 10px; font-weight: 800; outline: none; max-width: 82px; }
+    .zoom-plus-btn { width: 38px; height: 38px; border-radius: 12px; background: #111; color: #fff; font-size: 22px; font-weight: 800; cursor: pointer; border: none; flex-shrink: 0; }
+
+    .edit-form { display: flex; flex-direction: column; gap: 5px; width: 100%; background: #fff; padding: 6px; border-radius: 8px; border: 1.5px solid #111; color: #111; }
+    .edit-form input[type="text"] { width: 100%; padding: 4px 6px; font-size: 10.5px; font-weight: 700; border: 1px solid #999; border-radius: 4px; outline: none; color: #111; }
+    .edit-row { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+    .edit-row input[type="date"], .edit-row input[type="time"], .edit-row select { font-size: 10px; font-weight: 700; padding: 3px 4px; border: 1px solid #999; border-radius: 4px; flex: 1; color: #111; background: #fff; }
+    .edit-ampm-preview { font-size: 9.5px; font-weight: 800; color: #111; padding: 2px 4px; }
+    .edit-btns { display: flex; gap: 4px; justify-content: flex-end; }
+    .edit-btns button { padding: 4px 8px; font-size: 9.5px; border: none; border-radius: 4px; cursor: pointer; font-weight: 800; color: #fff; }
+    .btn-save-edit { background: #111; }
+    .btn-cancel-edit { background: #777; }
+
+    .x-arrow {
+      grid-column: 3; grid-row: 2;
+      height: 3px; width: 95%; background-color: var(--text-main); position: relative;
+      border-radius: 2px;
+    }
+    .x-arrow::after {
+      content: '';
+      position: absolute;
+      right: -5px;
+      top: -3.5px;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 7px solid var(--text-main);
+    }
+    .x-label { grid-column: 3; grid-row: 3; font-size: 11px; font-weight: 800; letter-spacing: 2px; }
+
+    .bottom-bar {
+      display: flex; align-items: center; padding: 4px 10px 8px 10px;
+      width: 100%; max-width: 480px; margin: 0 auto; flex-shrink: 0; gap: 5px;
+    }
+
+    .quick-add-pill {
+      flex: 1; display: flex; align-items: center; background: var(--pill-bg);
+      border-radius: 22px; padding: 4px 5px 4px 7px; border: 2px solid var(--border-main); gap: 4px;
+      min-width: 0;
+    }
+    .quick-add-pill select { border: none; background: var(--select-bg); color: var(--text-main); border-radius: 10px; padding: 3px 4px; font-size: 10px; font-weight: 800; outline: none; flex-shrink: 0; }
+    .quick-add-pill input[type="text"] { flex: 1; min-width: 45px; border: none; background: transparent; font-size: 11px; font-weight: 600; outline: none; color: var(--text-main); }
+    .quick-time-input { border: none; background: var(--select-bg); color: var(--text-main); border-radius: 8px; padding: 3px 4px; font-size: 9.5px; font-weight: 800; outline: none; max-width: 78px; flex-shrink: 0; }
+
+    .gemini-mic-btn {
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      border: none;
+      background: var(--select-bg);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+    .zoom-input-pill .gemini-mic-btn {
+      background: #f0efe6;
+      color: #111;
+    }
+    .gemini-mic-btn:active {
+      transform: scale(0.92);
+    }
+    .gemini-mic-btn.listening {
+      background: linear-gradient(135deg, #2563eb, #ef4444);
+      color: #ffffff;
+      animation: micPulseRing 1.1s infinite ease-in-out;
+    }
+    @keyframes micPulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); transform: scale(1); }
+      50% { box-shadow: 0 0 0 6px rgba(37, 99, 235, 0); transform: scale(1.08); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); transform: scale(1); }
+    }
+
+    .fab-plus {
+      width: 36px; height: 36px; border-radius: 11px; background-color: #111; color: #fff;
+      border: 1.5px solid var(--border-main); font-size: 20px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    .modal-box {
+      display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: var(--modal-bg); color: var(--text-main); padding: 18px; border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55); z-index: 2000; text-align: center; width: 92%; max-width: 390px;
+      border: 2.5px solid var(--border-main); max-height: 88vh; overflow-y: auto;
+    }
+    .modal-box.active { display: block; }
+    .alarm-modal { z-index: 9500 !important; }
+
+    .time-badge-pill {
+      display: inline-block;
+      background: #111;
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 800;
+      margin: 8px 0 6px 0;
+      letter-spacing: 0.5px;
+    }
+
+    .switch-toggle {
+      width: 18px;
+      height: 18px;
+      accent-color: #111;
+      cursor: pointer;
+    }
+
+    .snooze-select-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 10px 0;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .snooze-select-group select {
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-main);
+      background: var(--select-bg);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+
+    .setting-section { border-top: 1px solid rgba(128,128,128,0.25); padding-top: 10px; margin-top: 10px; text-align: left; }
+    .setting-section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; opacity: 0.7; margin-bottom: 8px; }
+    .setting-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; font-size: 12px; font-weight: 700; text-align: left; }
+    .setting-row-inline { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 12px; font-weight: 700; }
+    .time-input-styled, .ringtone-select-styled { padding: 6px 8px; border-radius: 8px; border: 1.5px solid var(--border-main); background: var(--pill-bg); color: var(--text-main); font-size: 12px; font-weight: 700; }
+    .ringtone-select-styled { flex: 1; }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .palette-option {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 10px;
+      border: 2px solid var(--border-main);
+      background: var(--select-bg);
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .palette-option:active {
+      transform: scale(0.97);
+    }
+
+    .palette-option.active {
+      outline: 2.5px solid #2563eb;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .palette-swatches {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 14px);
+      gap: 3px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1.5px solid #111;
+    }
+
+    .palette-name {
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .modal-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+    .modal-btns button { padding: 9px 15px; border: none; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .btn-stop { background: #e53935; color: #fff; }
+    .btn-snooze-action { background: #ffa726; color: #111; }
+    .btn-dark { background: #111; color: #fff; }
+    .btn-light { background: #e0e0e0; color: #111; }
+    .btn-blue { background: #2563eb; color: #fff; }
+
+    .move-list-container { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; text-align: left; padding: 3px; }
+    .move-task-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 2px solid #111;
+      color: #111;
+    }
+
+    .move-task-row.ringing-highlight {
+      border: 2.5px solid #111;
+      outline: 2.5px solid #ffffff;
+    }
+
+    .ringing-badge-inline {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #111;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      vertical-align: middle;
+    }
+
+    .row-bg-q1 { background-color: var(--q1-bg); }
+    .row-bg-q2 { background-color: var(--q2-bg); }
+    .row-bg-q3 { background-color: var(--q3-bg); }
+    .row-bg-q4 { background-color: var(--q4-bg); }
+    .move-task-info { flex: 1; min-width: 0; }
+    .move-task-title { font-size: 11.5px; font-weight: 800; word-break: break-word; color: #111; }
+    .move-task-heading-tag { font-size: 8.5px; font-weight: 800; padding: 2px 5px; border-radius: 4px; display: inline-block; margin-top: 3px; background: rgba(255,255,255,0.65); border: 1px solid rgba(0,0,0,0.18); text-transform: uppercase; }
+    .custom-dropdown-btn { padding: 5px 8px; border-radius: 7px; border: 2px solid #111; font-size: 10.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 5px; background: rgba(255,255,255,0.85); color: #111; }
+
+    .picker-modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--modal-bg); color: var(--text-main); padding: 18px; border-radius: 16px; box-shadow: 0 25px 60px rgba(0,0,0,0.7); z-index: 9800; width: 88%; max-width: 320px; border: 2.5px solid #111; }
+    .picker-modal.active { display: block; }
+    .picker-option { padding: 10px 12px; border-radius: 10px; margin-bottom: 6px; font-size: 12px; font-weight: 800; cursor: pointer; border: 2px solid #111; color: #111; text-align: center; }
+    .picker-opt-q1 { background-color: var(--q1-bg); }
+    .picker-opt-q2 { background-color: var(--q2-bg); }
+    .picker-opt-q3 { background-color: var(--q3-bg); }
+    .picker-opt-q4 { background-color: var(--q4-bg); }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 64px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111;
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 9999;
+      border: 1.5px solid rgba(255,255,255,0.3);
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bgKeepAlive" loop style="display:none;" src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="></audio>
+  <audio id="builtInAudioPlayer" loop style="display:none;"></audio>
+  <audio id="customAudioPlayer" loop style="display:none;"></audio>
+
+  <div class="toast-banner" id="toastBanner"></div>
+
+  <div class="left-drawer" id="leftDrawer">
+    <div class="drawer-header">
+      <span class="drawer-title">Tasks Overview</span>
+      <button class="drawer-close" onclick="toggleLeftDrawer()">×</button>
+    </div>
+
+    <div class="drawer-section-title">Status Filter</div>
+    <div class="drawer-filters">
+      <button class="drawer-filter-btn active" id="drawer-tab-all" onclick="setTaskFilter('all')">All</button>
+      <button class="drawer-filter-btn" id="drawer-tab-active" onclick="setTaskFilter('active')">Non-Complete</button>
+      <button class="drawer-filter-btn" id="drawer-tab-completed" onclick="setTaskFilter('completed')">Complete</button>
+    </div>
+
+    <div class="drawer-section-title">Date Filter</div>
+    <div class="drawer-date-filter">
+      <input type="date" id="drawerDateFilterInput" onchange="renderDrawerTasksList()" title="Filter by Date">
+      <button class="drawer-date-clear" onclick="clearDateFilter()" title="Clear Date">Clear</button>
+    </div>
+
+    <div class="drawer-section-title" style="margin-top: 4px;">All Screen Tasks</div>
+    <div class="drawer-task-list" id="drawerTaskListContainer"></div>
+  </div>
+
+  <div class="app-header">
+    <button class="header-icon" onclick="toggleLeftDrawer()" title="Open Filters Drawer">☰</button>
+    <span class="app-title">4.Do</span>
+    <div class="header-actions">
+      <button class="header-icon" onclick="openSettings()" title="Settings & Move Tasks">⚙️</button>
+      <button class="header-icon" onclick="toggleTheme()" id="themeToggleBtn" title="Switch Day / Night Theme">🌙</button>
+    </div>
+  </div>
+
+  <div class="backdrop" id="backdrop" onclick="closeAllOverlays()"></div>
+  <div class="picker-backdrop" id="pickerBackdrop" onclick="closePickerModal()"></div>
+
+  <div class="modal-box" id="settingsModal">
+    <h3>Settings & Ringtones</h3>
+
+    <div class="setting-row">
+      <div style="display:flex; justify-content:space-between;">
+        <label for="volumeSlider">Ringtone Volume:</label>
+        <span id="volumeValueLabel">80%</span>
+      </div>
+      <input type="range" id="volumeSlider" min="0" max="100" value="80" oninput="updateVolumeSetting(this.value)">
+    </div>
+
+    <div class="setting-row-inline">
+      <label for="vibrateToggle">Vibration on Alarm:</label>
+      <input type="checkbox" id="vibrateToggle" class="switch-toggle" checked onchange="updateVibrateSetting(this.checked)">
+    </div>
+
+    <div class="setting-row-inline">
+      <label for="voiceSpeakToggle">Speak Task Name on Alarm:</label>
+      <input type="checkbox" id="voiceSpeakToggle" class="switch-toggle" checked onchange="updateVoiceSpeakSetting(this.checked)">
+    </div>
+
+    <div class="setting-section">
+      <div class="setting-section-title">4 Box Color Pattern</div>
+      <div class="palette-grid" id="colorPaletteGrid">
+        <button type="button" class="palette-option active" id="palette-classic" onclick="selectColorPalette('classic')">
+          <div class="palette-swatches">
+            <span style="background:#b7d754;"></span>
+            <span style="background:#f17561;"></span>
+            <span style="background:#54c4c4;"></span>
+            <span style="background:#f8e45c;"></span>
+          </div>
+          <span class="palette-name">Classic Matrix</span>
+        </button>
+
+        <button type="button" class="palette-option" id="palette-sunset_mint" onclick="selectColorPalette('sunset_mint')">
+          <div class="palette-swatches">
+            <span style="background:#ff9f68;"></span>
+            <span style="background:#ff6b8b;"></span>
+            <span style="background:#6ee7b7;"></span>
+            <span style="background:#fde047;"></span>
+          </div>
+          <span class="palette-name">Sunset & Mint</span>
+        </button>
+
+        <button type="button" class="palette-option" id="palette-royal_pastel" onclick="selectColorPalette('royal_pastel')">
+          <div class="palette-swatches">
+            <span style="background:#a7f3d0;"></span>
+            <span style="background:#fca5a5;"></span>
+            <span style="background:#93c5fd;"></span>
+            <span style="background:#ddd6fe;"></span>
+          </div>
+          <span class="palette-name">Royal Pastel</span>
+        </button>
+
+        <button type="button" class="palette-option" id="palette-bold_neon" onclick="selectColorPalette('bold_neon')">
+          <div class="palette-swatches">
+            <span style="background:#84cc16;"></span>
+            <span style="background:#fb7185;"></span>
+            <span style="background:#38bdf8;"></span>
+            <span style="background:#facc15;"></span>
+          </div>
+          <span class="palette-name">Vibrant Pop</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="setting-section">
+      <div class="setting-section-title">Select Ringtone (15 Options)</div>
+      <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
+        <select id="builtInRingtoneSelect" class="ringtone-select-styled" onchange="selectBuiltInRingtone(this.value)">
+          <option value="long_melody">1. Long Morning Melody</option>
+          <option value="long_temple">2. Long Temple Bells</option>
+          <option value="long_piano">3. Long Classical Piano</option>
+          <option value="long_guitar">4. Long Guitar Strum</option>
+          <option value="long_flute">5. Long Flute Tune</option>
+          <option value="long_royal">6. Long Royal Trumpet</option>
+          <option value="long_siren">7. Long Emergency Siren</option>
+          <option value="chime">8. Soft Chime</option>
+          <option value="birds">9. Morning Birds</option>
+          <option value="digital">10. Digital Watch</option>
+          <option value="radar">11. Radar Pulse</option>
+          <option value="xylophone">12. Xylophone</option>
+          <option value="arcade">13. Retro Arcade</option>
+          <option value="scifi">14. Sci-Fi Alert</option>
+          <option value="marimba">15. Gentle Marimba</option>
+        </select>
+        <button class="btn-light" style="padding: 6px 10px; border-radius: 8px; font-weight: 800; font-size: 11px; border:1.5px solid #111; cursor:pointer;" onclick="testSelectedRingtone()">Test</button>
+        <button class="btn-stop" style="padding: 6px 9px; border-radius: 8px; font-weight: 800; font-size: 11px; border:none; cursor:pointer;" onclick="stopAllRingtoneLoops()">Stop</button>
+      </div>
+
+      <div style="display:flex; gap:6px; align-items:center;">
+        <input type="file" id="phoneRingtoneInput" accept="audio/*" style="display:none;" onchange="handlePhoneRingtoneUpload(event)">
+        <button class="btn-blue" style="flex:1; padding: 6px 8px; border-radius: 8px; font-weight: 800; font-size: 10.5px; border:none; cursor:pointer;" onclick="document.getElementById('phoneRingtoneInput').click()">Phone Audio</button>
+        <span id="currentRingtoneLabel" style="font-size:10px; font-weight:800; opacity:0.8; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Built-in Active</span>
+      </div>
+    </div>
+
+    <div class="setting-section">
+      <div class="setting-section-title">Move Tasks Alarm & Organizer</div>
+      <div class="setting-row-inline">
+        <label for="dailyMoveToggle">Enable Move Alarm:</label>
+        <input type="checkbox" id="dailyMoveToggle" class="switch-toggle" checked onchange="updateDailyMoveToggle(this.checked)">
+      </div>
+      <div class="setting-row-inline">
+        <label for="dailyMoveTimeInput">Alarm Time:</label>
+        <input type="time" id="dailyMoveTimeInput" class="time-input-styled" value="08:00" onchange="updateDailyMoveTime(this.value)">
+      </div>
+      <div style="display:flex; gap:6px; margin-top:4px;">
+        <button class="btn-blue" style="flex:1; padding: 8px; border-radius: 8px; font-weight: 800; font-size: 11.5px; border:none; cursor:pointer;" onclick="openMoveTasksModal()">Move Tasks</button>
+        <button class="btn-light" style="padding: 8px 10px; border-radius: 8px; font-weight: 800; font-size: 11px; border:1.5px solid #111; cursor:pointer;" onclick="requestAppNotificationPermission()">Allow Notification</button>
+      </div>
+    </div>
+
+    <div class="setting-section">
+      <div class="setting-section-title">APK Speaker & Lock Screen Tip</div>
+      <p style="font-size:10.5px; line-height:1.4; opacity:0.85;">
+        Phone lock ho ya app band ho, task ke time par notification aayegi. Usse tap karte hi app khulega aur poora alarm bajega. Phone Settings &gt; Apps &gt; 4.Do mein <strong>Notifications</strong>, <strong>Alarms &amp; reminders</strong> Allow aur Battery <strong>Unrestricted</strong> rakhein.
+      </p>
+    </div>
+
+    <div class="modal-btns" style="margin-top: 14px;">
+      <button class="btn-dark" style="width:100%;" onclick="closeAllOverlays()">Done</button>
+    </div>
+  </div>
+
+  <div class="modal-box alarm-modal" id="morningMovePromptModal">
+    <h3>Morning Task Move</h3>
+    <p>Time to organize your tasks. Would you like to move or review tasks across quadrants?</p>
+    <div class="modal-btns">
+      <button class="btn-stop" onclick="dismissMorningMoveAlarm()">Later / Stop</button>
+      <button class="btn-snooze-action" onclick="acceptMorningMoveAlarm()">Move Tasks</button>
+    </div>
+  </div>
+
+  <div class="modal-box" id="moveTasksModal">
+    <h3>Move Tasks Between Boxes</h3>
+    <div class="move-list-container" id="moveTasksListContainer"></div>
+    <div class="modal-btns">
+      <button class="btn-dark" onclick="closeAllOverlays()">Done</button>
+    </div>
+  </div>
+
+  <div class="picker-modal" id="customPickerModal">
+    <h3 style="font-size:15px; margin-bottom:10px; font-weight:800;">Select Target Box</h3>
+    <div class="picker-option picker-opt-q1" onclick="selectTargetBox('q1')">Q1 • Important & Urgent</div>
+    <div class="picker-option picker-opt-q2" onclick="selectTargetBox('q2')">Q2 • Important But Not Urgent</div>
+    <div class="picker-option picker-opt-q3" onclick="selectTargetBox('q3')">Q3 • Not Important But Urgent</div>
+    <div class="picker-option picker-opt-q4" onclick="selectTargetBox('q4')">Q4 • Not Important & Not Urgent</div>
+  </div>
+
+  <div class="modal-box alarm-modal" id="alarmModal">
+    <h3>Task Time Alarm</h3>
+    <div class="time-badge-pill" id="ringingTaskTimeBadge">08:00 AM</div>
+    <p id="ringingTaskText" style="font-size:15px; color:#b91c1c; font-weight:800; margin-bottom:6px;">Task Name</p>
+    <div style="font-size:10.5px; font-weight:800; text-transform:uppercase; opacity:0.8; margin-bottom:4px; text-align:left;">Overview & Quick Move:</div>
+    <div class="move-list-container" id="alarmMoveListContainer" style="max-height: 165px; margin-bottom: 8px;"></div>
+    <div class="snooze-select-group">
+      <label for="snoozeDuration">Snooze Time:</label>
+      <select id="snoozeDuration">
+        <option value="5">5 Minutes</option>
+        <option value="10">10 Minutes</option>
+        <option value="15">15 Minutes</option>
+        <option value="20">20 Minutes</option>
+        <option value="30">30 Minutes</option>
+        <option value="60">1 Hour</option>
+      </select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-snooze-action" onclick="snoozeAlarm()">Snooze</button>
+      <button class="btn-stop" onclick="stopAlarm()">Stop Alarm</button>
+    </div>
+  </div>
+
+  <div class="matrix-wrapper">
+    <div class="y-label">IMPORTANT</div>
+    <div class="y-arrow"></div>
+
+    <div class="quadrant-grid">
+      <!-- Q1 -->
+      <div class="quadrant-box q1" id="box-q1" data-box="q1" onclick="handleQuadrantBoxClick(event, 'q1')">
+        <div class="box-inner">
+          <button class="close-zoom-btn" onclick="event.stopPropagation(); closeAllOverlays()">×</button>
+          <div class="q-header">
+            <div class="q-title">Q1</div>
+            <div class="q-subtitle">IMPORTANT<br>AND URGENT</div>
+          </div>
+          <div class="task-list" id="list-q1"></div>
+          <div class="zoom-add-bar" onclick="event.stopPropagation()">
+            <div class="zoom-input-pill">
+              <input type="text" id="zoomInput-q1" placeholder="Add to Q1..." onkeypress="if(event.key==='Enter') addZoomTask('q1')">
+              <input type="time" id="zoomTime-q1" class="zoom-time-input" title="Set Alarm Time">
+              <button type="button" class="gemini-mic-btn" id="micBtn-zoom-q1" onclick="toggleVoiceInput('zoomInput-q1', 'micBtn-zoom-q1')" title="Speak Task" aria-label="Voice Input">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+              </button>
+            </div>
+            <button class="zoom-plus-btn" onclick="addZoomTask('q1')">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="quadrant-box q2" id="box-q2" data-box="q2" onclick="handleQuadrantBoxClick(event, 'q2')">
+        <div class="box-inner">
+          <button class="close-zoom-btn" onclick="event.stopPropagation(); closeAllOverlays()">×</button>
+          <div class="q-header">
+            <div class="q-title">Q2</div>
+            <div class="q-subtitle">IMPORTANT<br>BUT NOT URGENT</div>
+          </div>
+          <div class="task-list" id="list-q2"></div>
+          <div class="zoom-add-bar" onclick="event.stopPropagation()">
+            <div class="zoom-input-pill">
+              <input type="text" id="zoomInput-q2" placeholder="Add to Q2..." onkeypress="if(event.key==='Enter') addZoomTask('q2')">
+              <input type="time" id="zoomTime-q2" class="zoom-time-input" title="Set Alarm Time">
+              <button type="button" class="gemini-mic-btn" id="micBtn-zoom-q2" onclick="toggleVoiceInput('zoomInput-q2', 'micBtn-zoom-q2')" title="Speak Task" aria-label="Voice Input">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+              </button>
+            </div>
+            <button class="zoom-plus-btn" onclick="addZoomTask('q2')">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="quadrant-box q3" id="box-q3" data-box="q3" onclick="handleQuadrantBoxClick(event, 'q3')">
+        <div class="box-inner">
+          <button class="close-zoom-btn" onclick="event.stopPropagation(); closeAllOverlays()">×</button>
+          <div class="q-header">
+            <div class="q-title">Q3</div>
+            <div class="q-subtitle">NOT IMPORTANT<br>BUT URGENT</div>
+          </div>
+          <div class="task-list" id="list-q3"></div>
+          <div class="zoom-add-bar" onclick="event.stopPropagation()">
+            <div class="zoom-input-pill">
+              <input type="text" id="zoomInput-q3" placeholder="Add to Q3..." onkeypress="if(event.key==='Enter') addZoomTask('q3')">
+              <input type="time" id="zoomTime-q3" class="zoom-time-input" title="Set Alarm Time">
+              <button type="button" class="gemini-mic-btn" id="micBtn-zoom-q3" onclick="toggleVoiceInput('zoomInput-q3', 'micBtn-zoom-q3')" title="Speak Task" aria-label="Voice Input">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+              </button>
+            </div>
+            <button class="zoom-plus-btn" onclick="addZoomTask('q3')">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="quadrant-box q4" id="box-q4" data-box="q4" onclick="handleQuadrantBoxClick(event, 'q4')">
+        <div class="box-inner">
+          <button class="close-zoom-btn" onclick="event.stopPropagation(); closeAllOverlays()">×</button>
+          <div class="q-header">
+            <div class="q-title">Q4</div>
+            <div class="q-subtitle">NOT IMPORTANT<br>AND NOT URGENT</div>
+          </div>
+          <div class="task-list" id="list-q4"></div>
+          <div class="zoom-add-bar" onclick="event.stopPropagation()">
+            <div class="zoom-input-pill">
+              <input type="text" id="zoomInput-q4" placeholder="Add to Q4..." onkeypress="if(event.key==='Enter') addZoomTask('q4')">
+              <input type="time" id="zoomTime-q4" class="zoom-time-input" title="Set Alarm Time">
+              <button type="button" class="gemini-mic-btn" id="micBtn-zoom-q4" onclick="toggleVoiceInput('zoomInput-q4', 'micBtn-zoom-q4')" title="Speak Task" aria-label="Voice Input">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+              </button>
+            </div>
+            <button class="zoom-plus-btn" onclick="addZoomTask('q4')">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="x-arrow"></div>
+    <div class="x-label">URGENCY</div>
+  </div>
+
+  <!-- Bottom Quick-Add Bar with Time Picker -->
+  <div class="bottom-bar">
+    <div class="quick-add-pill">
+      <select id="quickBoxSelect" title="Target Quadrant">
+        <option value="q1">Q1</option>
+        <option value="q2">Q2</option>
+        <option value="q3">Q3</option>
+        <option value="q4">Q4</option>
+      </select>
+      <input type="text" id="quickTaskInput" placeholder="Quick task..." onkeypress="if(event.key==='Enter') addQuickTask()">
+      <input type="time" id="quickTimeInput" class="quick-time-input" title="Task Time">
+      <button type="button" class="gemini-mic-btn" id="micBtn-quick" onclick="toggleVoiceInput('quickTaskInput', 'micBtn-quick')" title="Speak Task" aria-label="Voice Input">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+      </button>
+    </div>
+    <button class="fab-plus" onclick="addQuickTask()" title="Add Task">+</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'four_do_tasks_v1';
+    const SETTINGS_KEY = 'four_do_settings_v1';
+    const DEFAULT_TITLE = '4.Do - Eisenhower Matrix & Background Alarm';
+
+    const QUADRANT_LABELS = {
+      q1: 'Q1 • Important & Urgent',
+      q2: 'Q2 • Important But Not Urgent',
+      q3: 'Q3 • Not Important But Urgent',
+      q4: 'Q4 • Not Important & Not Urgent'
+    };
+
+    const COLOR_PALETTES = {
+      classic: { name: 'Classic Matrix', q1: '#b7d754', q2: '#f17561', q3: '#54c4c4', q4: '#f8e45c' },
+      sunset_mint: { name: 'Sunset & Mint', q1: '#ff9f68', q2: '#ff6b8b', q3: '#6ee7b7', q4: '#fde047' },
+      royal_pastel: { name: 'Royal Pastel', q1: '#a7f3d0', q2: '#fca5a5', q3: '#93c5fd', q4: '#ddd6fe' },
+      bold_neon: { name: 'Vibrant Pop', q1: '#84cc16', q2: '#fb7185', q3: '#38bdf8', q4: '#facc15' }
+    };
+
+    const RINGTONE_PATTERNS = {
+      long_melody: [523.25, 659.25, 783.99, 1046.5],
+      long_temple: [440, 554.37, 659.25, 880],
+      long_piano: [392.0, 493.88, 587.33, 783.99],
+      long_guitar: [329.63, 440.0, 554.37, 659.25],
+      long_flute: [587.33, 783.99, 880.0, 1174.66],
+      long_royal: [523.25, 659.25, 783.99, 783.99],
+      long_siren: [620, 880, 620, 940],
+      chime: [880, 1174.66, 1318.5],
+      birds: [1480, 1760, 1320, 1975],
+      digital: [1000, 1000, 800, 1000],
+      radar: [740, 1108.73],
+      xylophone: [523.25, 783.99, 1046.5, 1318.5],
+      arcade: [440, 587.33, 659.25, 880],
+      scifi: [300, 600, 900, 450],
+      marimba: [392.0, 523.25, 659.25, 783.99]
+    };
+
+    const wavCache = {};
+
+    let tasks = [];
+    let settings = {
+      darkTheme: false,
+      colorPalette: 'classic',
+      volume: 80,
+      vibrate: true,
+      voiceSpeak: true,
+      ringtone: 'long_melody',
+      customRingtoneName: '',
+      customRingtoneDataUrl: '',
+      dailyMoveEnabled: true,
+      dailyMoveTime: '08:00',
+      lastMorningMoveDate: ''
+    };
+
+    let currentFilter = 'all';
+    let editingTaskId = null;
+    let pickerTargetTaskId = null;
+    let activeAlarmTaskId = null;
+    let ringtoneInterval = null;
+    let audioCtx = null;
+    let activeRecognition = null;
+    let activeMicBtnId = null;
+    let userHasInteracted = false;
+    let wakeLockSentinel = null;
+
+    // ===== Native Android Alarm (Capacitor Local Notifications) =====
+    const CapRef = window.Capacitor;
+    const IS_NATIVE_APP = !!(CapRef && typeof CapRef.isNativePlatform === 'function' && CapRef.isNativePlatform());
+    let LN = null;
+    if (IS_NATIVE_APP) {
+      LN = (CapRef.Plugins && CapRef.Plugins.LocalNotifications) ||
+           (typeof CapRef.registerPlugin === 'function' ? CapRef.registerPlugin('LocalNotifications') : null);
+    }
+    const NATIVE_CHANNEL_ID = 'fourdo_alarm_v2';
+    const NATIVE_SOUND = 'alarm_tone.wav';
+    const MOVE_NOTIF_ID = 900001;
+    let nativeSyncTimer = null;
+
+    function notifIdForTask(taskId) {
+      let h = 0;
+      const str = String(taskId);
+      for (let i = 0; i < str.length; i++) {
+        h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+      }
+      return (Math.abs(h) % 800000) + 1;
+    }
+
+    function taskAlarmDate(t) {
+      if (!t.alarmTime || !/^\d{2}:\d{2}$/.test(t.alarmTime)) return null;
+      const dateStr = t.createdDate || getTodayDateStr();
+      const [y, mo, d] = dateStr.split('-').map(Number);
+      const [h, mi] = t.alarmTime.split(':').map(Number);
+      if (!y || !mo || !d) return null;
+      return new Date(y, mo - 1, d, h, mi, 0, 0);
+    }
+
+    function queueNativeSync() {
+      if (!LN) return;
+      clearTimeout(nativeSyncTimer);
+      nativeSyncTimer = setTimeout(syncNativeAlarms, 300);
+    }
+
+    async function syncNativeAlarms() {
+      if (!LN) return;
+      try {
+        const pending = await LN.getPending();
+        const old = (pending && pending.notifications) || [];
+        if (old.length) {
+          await LN.cancel({ notifications: old.map(n => ({ id: Number(n.id) })) });
+        }
+
+        const now = Date.now();
+        const list = [];
+        tasks.forEach(t => {
+          if (t.completed || !t.alarmTime) return;
+          const at = taskAlarmDate(t);
+          if (!at || at.getTime() <= now + 2000) return;
+          const box = (t.box || 'q1').toUpperCase();
+          list.push({
+            id: notifIdForTask(t.id),
+            title: `⏰ ${box} Alarm (${formatTime12Hour(t.alarmTime)})`,
+            body: t.text,
+            channelId: NATIVE_CHANNEL_ID,
+            sound: NATIVE_SOUND,
+            schedule: { at: at, allowWhileIdle: true },
+            extra: { taskId: t.id }
+          });
+        });
+
+        if (settings.dailyMoveEnabled && /^\d{2}:\d{2}$/.test(settings.dailyMoveTime || '')) {
+          const [mh, mm] = settings.dailyMoveTime.split(':').map(Number);
+          list.push({
+            id: MOVE_NOTIF_ID,
+            title: `📋 Move Tasks Time (${formatTime12Hour(settings.dailyMoveTime)})`,
+            body: 'Tap karke apne tasks ko quadrants mein move karein.',
+            channelId: NATIVE_CHANNEL_ID,
+            sound: NATIVE_SOUND,
+            schedule: { on: { hour: mh, minute: mm }, allowWhileIdle: true },
+            extra: { route: 'move-tasks' }
+          });
+        }
+
+        if (list.length) {
+          await LN.schedule({ notifications: list });
+        }
+      } catch (e) {
+        console.error('Native alarm sync failed', e);
+      }
+    }
+
+    function handleNativeNotificationTap(notification) {
+      const extra = (notification && notification.extra) || {};
+      if (extra.route === 'move-tasks') {
+        settings.lastMorningMoveDate = getTodayDateStr();
+        saveSettings();
+        stopAllRingtoneLoops();
+        resetAlertTitle();
+        openMoveTasksModal();
+        return;
+      }
+      if (extra.taskId) {
+        if (activeAlarmTaskId === extra.taskId) return;
+        const t = tasks.find(item => item.id === extra.taskId);
+        if (t) {
+          t.lastTriggeredStamp = `${getTodayDateStr()}_${getCurrentHHMM()}`;
+          saveTasks();
+          triggerTaskAlarm(t, false);
+        }
+      }
+    }
+
+    async function requestNativeAlarmPermissions(openExactSettings) {
+      if (!LN) return false;
+      try {
+        let perm = await LN.checkPermissions();
+        if (perm.display !== 'granted') {
+          perm = await LN.requestPermissions();
+        }
+        if (perm.display !== 'granted') {
+          showToast('Notification blocked. Phone Settings > Apps > 4.Do > Notifications ON karein.');
+          return false;
+        }
+        if (typeof LN.checkExactNotificationSetting === 'function') {
+          const ex = await LN.checkExactNotificationSetting();
+          if (ex && ex.exact_alarm && ex.exact_alarm !== 'granted') {
+            showToast('"Alarms & reminders" Allow karein, tab alarm time par bajega.');
+            if (openExactSettings && typeof LN.changeExactNotificationSetting === 'function') {
+              await LN.changeExactNotificationSetting();
+            }
+          }
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function initNativeAlarms() {
+      if (!LN) return;
+      try { await LN.deleteChannel({ id: 'fourdo_alarm_v1' }); } catch (e) {}
+      try {
+        await LN.createChannel({
+          id: NATIVE_CHANNEL_ID,
+          name: 'Task Alarms (Ringtone)',
+          description: '4.Do task alarms with 30 sec ringtone',
+          importance: 5,
+          visibility: 1,
+          vibration: true,
+          sound: NATIVE_SOUND
+        });
+      } catch (e) {}
+      try {
+        LN.addListener('localNotificationActionPerformed', ev => handleNativeNotificationTap(ev && ev.notification));
+      } catch (e) {}
+      const firstTime = !settings.exactAlarmAsked;
+      if (firstTime) {
+        settings.exactAlarmAsked = true;
+        saveSettings();
+      }
+      await requestNativeAlarmPermissions(firstTime);
+      syncNativeAlarms();
+    }
+
+    function buildWavDataUrl(patternName, volumePercent) {
+      const notes = RINGTONE_PATTERNS[patternName] || RINGTONE_PATTERNS.long_melody;
+      const sampleRate = 11025;
+      const noteDuration = 0.22;
+      const totalSamples = Math.floor(sampleRate * noteDuration * notes.length);
+      const ampScale = Math.max(0.12, Math.min(0.85, (volumePercent / 100) * 0.75));
+
+      const buffer = new ArrayBuffer(44 + totalSamples * 2);
+      const view = new DataView(buffer);
+
+      function writeStr(offset, str) {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      }
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + totalSamples * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, totalSamples * 2, true);
+
+      const samplesPerNote = Math.floor(sampleRate * noteDuration);
+      for (let i = 0; i < totalSamples; i++) {
+        const noteIdx = Math.min(notes.length - 1, Math.floor(i / samplesPerNote));
+        const localIdx = i % samplesPerNote;
+        const t = localIdx / sampleRate;
+        const env = Math.max(0, 1 - (localIdx / samplesPerNote) * 0.65);
+        const freq = notes[noteIdx];
+        const wave = Math.sin(2 * Math.PI * freq * t);
+        const sample = Math.max(-1, Math.min(1, wave * env * ampScale));
+        view.setInt16(44 + i * 2, Math.floor(sample * 32767), true);
+      }
+
+      const bytes = new Uint8Array(buffer);
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return 'data:audio/wav;base64,' + btoa(binary);
+    }
+
+    function getWavForRingtone(patternName, volumePercent) {
+      const bucketVol = Math.round((volumePercent || 80) / 10) * 10;
+      const cacheKey = `${patternName}_${bucketVol}`;
+      if (!wavCache[cacheKey]) {
+        wavCache[cacheKey] = buildWavDataUrl(patternName, bucketVol);
+      }
+      return wavCache[cacheKey];
+    }
+
+    function detectKeypadOrTextLang(sampleText = '') {
+      if (/[\u0900-\u097F]/.test(sampleText)) {
+        return 'hi-IN';
+      }
+      const navLang = (navigator.language || (navigator.languages && navigator.languages[0]) || '').trim();
+      return navLang || 'hi-IN';
+    }
+
+    function markUserInteraction() {
+      userHasInteracted = true;
+      ensureAudioContext();
+      armBackgroundKeepAlive();
+      requestScreenWakeLock();
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+    }
+
+    async function requestScreenWakeLock() {
+      if ('wakeLock' in navigator && !wakeLockSentinel) {
+        try {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+        } catch (e) {}
+      }
+    }
+
+    function requestAppNotificationPermission() {
+      markUserInteraction();
+      if (LN) {
+        requestNativeAlarmPermissions(true).then(ok => {
+          if (ok) {
+            showToast('Notification Permission Enabled!');
+            syncNativeAlarms();
+          }
+        });
+        return;
+      }
+      if (!('Notification' in window)) {
+        return showToast('WebView Notification API nahi hai — Alarm Modal & Top Alert active rahega');
+      }
+      Notification.requestPermission().then(perm => {
+        if (perm === 'granted') {
+          showToast('Notification Permission Enabled!');
+        } else {
+          showToast('Notification blocked. Phone Settings > Apps me Notification Allow karein.');
+        }
+      }).catch(() => {
+        showToast('Alarm alert screen ke andar chalega');
+      });
+    }
+
+    function pushScreenNotification(title, body, targetHash) {
+      document.title = `⏰ ${title}`;
+      if (targetHash) {
+        try { window.history.replaceState(null, '', targetHash); } catch (e) { window.location.hash = targetHash; }
+      }
+      showToast(`${title}: ${body}`);
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          const notif = new Notification(title, {
+            body: body,
+            tag: targetHash || 'four-do-alert',
+            renotify: true,
+            requireInteraction: true
+          });
+          notif.onclick = function() {
+            try { window.focus(); } catch (e) {}
+            handleRouteTarget(targetHash);
+            notif.close();
+          };
+        } catch (e) {}
+      }
+    }
+
+    function resetAlertTitle() {
+      document.title = DEFAULT_TITLE;
+    }
+
+    function handleRouteTarget(targetHash) {
+      const h = targetHash || window.location.hash || '';
+      if (h === '#move-tasks') {
+        openMoveTasksModal();
+      } else if (h.startsWith('#alarm=')) {
+        const taskId = h.replace('#alarm=', '');
+        const t = tasks.find(item => item.id === taskId);
+        if (t) {
+          triggerTaskAlarm(t, false);
+        }
+      }
+    }
+
+    // Deep link route: supports #move-tasks, #alarm=<id>, ?open=move-tasks, ?open=alarm:<id>
+    function openDeepAlarmRoute() {
+      const hash = window.location.hash || '';
+      const params = new URLSearchParams(window.location.search || '');
+      const route = params.get('open') || hash;
+
+      if (route === '#move-tasks' || route === 'move-tasks') {
+        closeAllOverlays(true);
+        document.getElementById('backdrop').classList.add('active');
+        document.getElementById('morningMovePromptModal').classList.add('active');
+        startRingtoneLoop();
+        return true;
+      }
+
+      if (route.startsWith('#alarm=') || route.startsWith('alarm:')) {
+        const taskId = route.replace(/^#alarm=|^alarm:/, '');
+        const targetTask = tasks.find(t => t.id === taskId) || tasks.find(t => !t.completed && t.alarmTime) || tasks[0];
+        if (targetTask) {
+          triggerTaskAlarm(targetTask, false);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function canVibrateSafely() {
+      if (!settings.vibrate || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') {
+        return false;
+      }
+      if (navigator.userActivation && navigator.userActivation.hasBeenActive === false) {
+        return false;
+      }
+      return userHasInteracted || !!(navigator.userActivation && navigator.userActivation.hasBeenActive);
+    }
+
+    function safeVibrate(pattern) {
+      if (!canVibrateSafely()) return;
+      try { navigator.vibrate(pattern); } catch (e) {}
+    }
+
+    function getTodayDateStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getCurrentHHMM() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function formatTime12Hour(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return '';
+      const parts = hhmm.split(':');
+      let hours = parseInt(parts[0], 10);
+      const minutes = parts[1];
+      if (isNaN(hours)) return hhmm;
+      const period = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12;
+      if (hours === 0) hours = 12;
+      return `${String(hours).padStart(2, '0')}:${minutes} ${period}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function loadState() {
+      try {
+        const rawTasks = localStorage.getItem(STORAGE_KEY);
+        if (rawTasks) tasks = JSON.parse(rawTasks);
+      } catch (e) { tasks = []; }
+
+      try {
+        const rawSettings = localStorage.getItem(SETTINGS_KEY);
+        if (rawSettings) {
+          settings = { ...settings, ...JSON.parse(rawSettings) };
+        }
+      } catch (e) {}
+
+      applySettingsToUI();
+      renderAll();
+    }
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      queueNativeSync();
+    }
+
+    function saveSettings() {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      queueNativeSync();
+    }
+
+    function applyColorPalette() {
+      const key = COLOR_PALETTES[settings.colorPalette] ? settings.colorPalette : 'classic';
+      const palette = COLOR_PALETTES[key];
+      const root = document.documentElement;
+      root.style.setProperty('--q1-bg', palette.q1);
+      root.style.setProperty('--q2-bg', palette.q2);
+      root.style.setProperty('--q3-bg', palette.q3);
+      root.style.setProperty('--q4-bg', palette.q4);
+
+      Object.keys(COLOR_PALETTES).forEach(pKey => {
+        const optBtn = document.getElementById(`palette-${pKey}`);
+        if (optBtn) optBtn.classList.toggle('active', pKey === key);
+      });
+    }
+
+    function selectColorPalette(paletteKey) {
+      markUserInteraction();
+      if (!COLOR_PALETTES[paletteKey]) return;
+      settings.colorPalette = paletteKey;
+      saveSettings();
+      applyColorPalette();
+      showToast(`Color: ${COLOR_PALETTES[paletteKey].name}`);
+    }
+
+    function applySettingsToUI() {
+      document.body.classList.toggle('dark-theme', !!settings.darkTheme);
+      document.getElementById('themeToggleBtn').textContent = settings.darkTheme ? '☀️' : '🌙';
+      document.getElementById('volumeSlider').value = settings.volume;
+      document.getElementById('volumeValueLabel').textContent = `${settings.volume}%`;
+      document.getElementById('vibrateToggle').checked = !!settings.vibrate;
+      document.getElementById('voiceSpeakToggle').checked = !!settings.voiceSpeak;
+      document.getElementById('builtInRingtoneSelect').value = settings.ringtone;
+      document.getElementById('dailyMoveToggle').checked = !!settings.dailyMoveEnabled;
+      document.getElementById('dailyMoveTimeInput').value = settings.dailyMoveTime || '08:00';
+
+      const labelEl = document.getElementById('currentRingtoneLabel');
+      if (settings.customRingtoneDataUrl && settings.customRingtoneName) {
+        labelEl.textContent = `Custom: ${settings.customRingtoneName}`;
+      } else {
+        labelEl.textContent = 'Built-in Active';
+      }
+
+      applyColorPalette();
+    }
+
+    function toggleTheme() {
+      markUserInteraction();
+      settings.darkTheme = !settings.darkTheme;
+      saveSettings();
+      applySettingsToUI();
+    }
+
+    function toggleLeftDrawer() {
+      markUserInteraction();
+      const drawer = document.getElementById('leftDrawer');
+      const isOpen = drawer.classList.toggle('active');
+      document.getElementById('backdrop').classList.toggle('active', isOpen);
+      if (isOpen) renderDrawerTasksList();
+    }
+
+    function setTaskFilter(filter) {
+      currentFilter = filter;
+      ['all', 'active', 'completed'].forEach(key => {
+        document.getElementById(`drawer-tab-${key}`).classList.toggle('active', key === filter);
+      });
+      renderDrawerTasksList();
+    }
+
+    function clearDateFilter() {
+      document.getElementById('drawerDateFilterInput').value = '';
+      renderDrawerTasksList();
+    }
+
+    function openSettings() {
+      markUserInteraction();
+      closeAllOverlays(false);
+      document.getElementById('backdrop').classList.add('active');
+      document.getElementById('settingsModal').classList.add('active');
+    }
+
+    function closePickerModal() {
+      pickerTargetTaskId = null;
+      document.getElementById('customPickerModal').classList.remove('active');
+      document.getElementById('pickerBackdrop').classList.remove('active');
+    }
+
+    function closeAllOverlays(clearZoom = true) {
+      closePickerModal();
+      document.getElementById('backdrop').classList.remove('active');
+      document.getElementById('leftDrawer').classList.remove('active');
+      document.getElementById('settingsModal').classList.remove('active');
+      document.getElementById('moveTasksModal').classList.remove('active');
+      document.getElementById('morningMovePromptModal').classList.remove('active');
+      if (clearZoom) {
+        document.querySelectorAll('.quadrant-box.expanded').forEach(b => b.classList.remove('expanded'));
+      }
+    }
+
+    function handleQuadrantBoxClick(event, box) {
+      markUserInteraction();
+      const el = event.currentTarget;
+      if (el.classList.contains('expanded')) return;
+      document.querySelectorAll('.quadrant-box.expanded').forEach(b => b.classList.remove('expanded'));
+      el.classList.add('expanded');
+      document.getElementById('backdrop').classList.add('active');
+      const input = document.getElementById(`zoomInput-${box}`);
+      if (input) setTimeout(() => input.focus(), 140);
+    }
+
+    function createTask(text, box, alarmTime = '') {
+      markUserInteraction();
+      const cleanText = (text || '').trim();
+      if (!cleanText) {
+        showToast('Enter a task first');
+        return false;
+      }
+      const validBox = ['q1', 'q2', 'q3', 'q4'].includes(box) ? box : 'q1';
+      const cleanTime = (alarmTime || '').trim();
+      tasks.unshift({
+        id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        text: cleanText,
+        box: validBox,
+        completed: false,
+        alarmTime: cleanTime,
+        createdDate: getTodayDateStr(),
+        lastTriggeredStamp: ''
+      });
+      saveTasks();
+      renderAll();
+      armBackgroundKeepAlive();
+      if (cleanTime) {
+        showToast(`Added to ${validBox.toUpperCase()} • ${formatTime12Hour(cleanTime)}`);
+      } else {
+        showToast(`Added to ${validBox.toUpperCase()}`);
+      }
+      return true;
+    }
+
+    function addQuickTask() {
+      const box = document.getElementById('quickBoxSelect').value;
+      const input = document.getElementById('quickTaskInput');
+      const timeInput = document.getElementById('quickTimeInput');
+      if (createTask(input.value, box, timeInput ? timeInput.value : '')) {
+        input.value = '';
+        if (timeInput) timeInput.value = '';
+      }
+    }
+
+    function addZoomTask(box) {
+      const input = document.getElementById(`zoomInput-${box}`);
+      const timeInput = document.getElementById(`zoomTime-${box}`);
+      if (createTask(input.value, box, timeInput ? timeInput.value : '')) {
+        input.value = '';
+        if (timeInput) timeInput.value = '';
+      }
+    }
+
+    function toggleComplete(id) {
+      markUserInteraction();
+      const t = tasks.find(item => item.id === id);
+      if (!t) return;
+      t.completed = !t.completed;
+      saveTasks();
+      renderAll();
+    }
+
+    function deleteTask(id) {
+      markUserInteraction();
+      tasks = tasks.filter(item => item.id !== id);
+      if (editingTaskId === id) editingTaskId = null;
+      saveTasks();
+      renderAll();
+    }
+
+    function startEditTask(id) {
+      markUserInteraction();
+      editingTaskId = id;
+      renderAll();
+    }
+
+    function cancelEditTask() {
+      editingTaskId = null;
+      renderAll();
+    }
+
+    function updateEditAmPmPreview(id) {
+      const timeEl = document.getElementById(`editTime-${id}`);
+      const prevEl = document.getElementById(`editAmPm-${id}`);
+      if (timeEl && prevEl) {
+        prevEl.textContent = timeEl.value ? formatTime12Hour(timeEl.value) : 'No Time';
+      }
+    }
+
+    function saveEditTask(id) {
+      markUserInteraction();
+      const t = tasks.find(item => item.id === id);
+      if (!t) return;
+      const textEl = document.getElementById(`editText-${id}`);
+      const dateEl = document.getElementById(`editDate-${id}`);
+      const timeEl = document.getElementById(`editTime-${id}`);
+      const boxEl = document.getElementById(`editBox-${id}`);
+      const newText = (textEl ? textEl.value : '').trim();
+      if (!newText) return showToast('Task text cannot be empty');
+      t.text = newText;
+      if (dateEl && dateEl.value) t.createdDate = dateEl.value;
+      t.alarmTime = timeEl ? timeEl.value : '';
+      t.box = boxEl ? boxEl.value : t.box;
+      t.lastTriggeredStamp = '';
+      editingTaskId = null;
+      saveTasks();
+      renderAll();
+      armBackgroundKeepAlive();
+      if (t.alarmTime) {
+        showToast(`Saved ${t.box.toUpperCase()} • ${formatTime12Hour(t.alarmTime)}`);
+      }
+    }
+
+    function openPickerForTask(id) {
+      markUserInteraction();
+      pickerTargetTaskId = id;
+      document.getElementById('pickerBackdrop').classList.add('active');
+      document.getElementById('customPickerModal').classList.add('active');
+    }
+
+    function selectTargetBox(targetBox) {
+      markUserInteraction();
+      if (pickerTargetTaskId) {
+        const t = tasks.find(item => item.id === pickerTargetTaskId);
+        if (t) {
+          t.box = targetBox;
+          saveTasks();
+          renderAll();
+        }
+      }
+      closePickerModal();
+      if (document.getElementById('moveTasksModal').classList.contains('active')) {
+        renderMoveTasksList('moveTasksListContainer');
+      }
+      if (document.getElementById('alarmModal').classList.contains('active')) {
+        renderMoveTasksList('alarmMoveListContainer');
+      }
+    }
+
+    function openMoveTasksModal() {
+      markUserInteraction();
+      closeAllOverlays(false);
+      document.getElementById('backdrop').classList.add('active');
+      document.getElementById('moveTasksModal').classList.add('active');
+      renderMoveTasksList('moveTasksListContainer');
+    }
+
+    function renderMoveTasksList(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      if (!tasks.length) {
+        container.innerHTML = '<div style="font-size:11px; opacity:0.7; text-align:center; padding:12px;">No tasks available.</div>';
+        return;
+      }
+      const orderedTasks = activeAlarmTaskId
+        ? [...tasks].sort((a, b) => (a.id === activeAlarmTaskId ? -1 : b.id === activeAlarmTaskId ? 1 : 0))
+        : tasks;
+
+      container.innerHTML = orderedTasks.map(t => {
+        const isRinging = activeAlarmTaskId && t.id === activeAlarmTaskId;
+        return `
+          <div class="move-task-row row-bg-${t.box} ${isRinging ? 'ringing-highlight' : ''}">
+            <div class="move-task-info">
+              <div class="move-task-title">${escapeHtml(t.text)}${isRinging ? '<span class="ringing-badge-inline">⏰ ALARM</span>' : ''}</div>
+              <span class="move-task-heading-tag">${QUADRANT_LABELS[t.box]}${t.alarmTime ? ' • ' + formatTime12Hour(t.alarmTime) : ''}</span>
+            </div>
+            <button class="custom-dropdown-btn" onclick="openPickerForTask('${t.id}')">Move ▾</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDrawerTasksList() {
+      const container = document.getElementById('drawerTaskListContainer');
+      const dateFilter = document.getElementById('drawerDateFilterInput').value;
+      const filtered = tasks.filter(t => {
+        if (currentFilter === 'active' && t.completed) return false;
+        if (currentFilter === 'completed' && !t.completed) return false;
+        if (dateFilter && t.createdDate !== dateFilter) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = '<div style="font-size:11px; opacity:0.65; text-align:center; padding:16px;">No matching tasks.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(t => {
+        const formattedTime = t.alarmTime ? formatTime12Hour(t.alarmTime) : '';
+        return `
+          <div class="drawer-task-card drawer-card-${t.box}">
+            <div style="font-size:11.5px; font-weight:800; ${t.completed ? 'text-decoration:line-through; opacity:0.65;' : ''}">${escapeHtml(t.text)}</div>
+            <div class="drawer-card-meta">
+              <span>${t.box.toUpperCase()}</span>
+              <span>Date: ${escapeHtml(t.createdDate || '')}${formattedTime ? ' | Time: ' + escapeHtml(formattedTime) : ''}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      ['q1', 'q2', 'q3', 'q4'].forEach(box => {
+        const listEl = document.getElementById(`list-${box}`);
+        const boxTasks = tasks.filter(t => t.box === box);
+        listEl.innerHTML = boxTasks.map(t => {
+          const displayDate = t.createdDate || getTodayDateStr();
+          const formattedTime = t.alarmTime ? formatTime12Hour(t.alarmTime) : '';
+          if (editingTaskId === t.id) {
+            return `
+              <div class="task-item" onclick="event.stopPropagation()">
+                <div class="edit-form">
+                  <input type="text" id="editText-${t.id}" value="${escapeAttr(t.text)}">
+                  <div class="edit-row">
+                    <input type="date" id="editDate-${t.id}" value="${escapeAttr(displayDate)}">
+                    <input type="time" id="editTime-${t.id}" value="${escapeAttr(t.alarmTime || '')}" oninput="updateEditAmPmPreview('${t.id}')">
+                    <select id="editBox-${t.id}">
+                      <option value="q1" ${t.box === 'q1' ? 'selected' : ''}>Q1</option>
+                      <option value="q2" ${t.box === 'q2' ? 'selected' : ''}>Q2</option>
+                      <option value="q3" ${t.box === 'q3' ? 'selected' : ''}>Q3</option>
+                      <option value="q4" ${t.box === 'q4' ? 'selected' : ''}>Q4</option>
+                    </select>
+                  </div>
+                  <div class="edit-ampm-preview" id="editAmPm-${t.id}">${formattedTime ? 'Time: ' + escapeHtml(formattedTime) : 'No Time'}</div>
+                  <div class="edit-btns">
+                    <button class="btn-cancel-edit" onclick="cancelEditTask()">Cancel</button>
+                    <button class="btn-save-edit" onclick="saveEditTask('${t.id}')">Save</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="task-item" onclick="event.stopPropagation()">
+              <input type="checkbox" class="round-check" ${t.completed ? 'checked' : ''} onchange="toggleComplete('${t.id}')">
+              <div class="task-details">
+                <div class="task-text ${t.completed ? 'completed' : ''}">${escapeHtml(t.text)}</div>
+                <div class="task-meta">
+                  <span>Date: ${escapeHtml(displayDate)}</span>
+                  ${formattedTime ? `<span>⏰ ${escapeHtml(formattedTime)}</span>` : ''}
+                </div>
+              </div>
+              <div class="task-actions">
+                <button title="Move" onclick="openPickerForTask('${t.id}')">⇄</button>
+                <button title="Edit" onclick="startEditTask('${t.id}')">✎</button>
+                <button title="Delete" onclick="deleteTask('${t.id}')">×</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      });
+
+      if (document.getElementById('leftDrawer').classList.contains('active')) {
+        renderDrawerTasksList();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/"/g, '&quot;');
+    }
+
+    async function toggleVoiceInput(inputId, btnId) {
+      markUserInteraction();
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        return showToast('Voice typing is not supported in this browser/APK');
+      }
+
+      if (activeRecognition) {
+        try { activeRecognition.stop(); } catch (e) {}
+        return;
+      }
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach(track => track.stop());
+        } catch (err) {
+          return showToast('Mic permission denied. App Settings me Mic allow karein.');
+        }
+      }
+
+      const inputEl = document.getElementById(inputId);
+      const btnEl = document.getElementById(btnId);
+      const baseText = inputEl && inputEl.value.trim() ? inputEl.value.trim() + ' ' : '';
+      let finalTranscript = '';
+
+      const rec = new SpeechRec();
+      rec.lang = detectKeypadOrTextLang(baseText);
+      rec.continuous = false;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+
+      activeRecognition = rec;
+      activeMicBtnId = btnId;
+      if (btnEl) btnEl.classList.add('listening');
+      showToast('Boliye... sun raha hoon');
+
+      rec.onresult = (event) => {
+        let interimTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const piece = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += piece;
+          } else {
+            interimTranscript += piece;
+          }
+        }
+        if (inputEl) {
+          inputEl.value = (baseText + finalTranscript + interimTranscript).trim();
+        }
+      };
+
+      rec.onerror = (event) => {
+        const errCode = event && event.error ? event.error : 'unknown';
+        if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+          showToast('Mic blocked. Phone Settings > Apps > Permissions me Mic on karein.');
+        } else if (errCode === 'no-speech') {
+          showToast('Awaaz sunai nahi di, dubara try karein.');
+        } else if (errCode === 'network') {
+          showToast('Voice typing ke liye internet on rakhein.');
+        } else {
+          showToast('Voice error: ' + errCode);
+        }
+      };
+
+      rec.onend = () => {
+        if (btnEl) btnEl.classList.remove('listening');
+        if (inputEl && inputEl.value.trim()) {
+          inputEl.focus();
+        }
+        activeRecognition = null;
+        activeMicBtnId = null;
+      };
+
+      try {
+        rec.start();
+      } catch (e) {
+        if (btnEl) btnEl.classList.remove('listening');
+        activeRecognition = null;
+        activeMicBtnId = null;
+        showToast('Mic start nahi ho paya, dubara tap karein.');
+      }
+    }
+
+    function updateVolumeSetting(val) {
+      markUserInteraction();
+      settings.volume = Number(val);
+      document.getElementById('volumeValueLabel').textContent = `${settings.volume}%`;
+      const volRatio = Math.max(0.05, Math.min(1, settings.volume / 100));
+      const customPlayer = document.getElementById('customAudioPlayer');
+      const builtInPlayer = document.getElementById('builtInAudioPlayer');
+      customPlayer.volume = volRatio;
+      builtInPlayer.volume = volRatio;
+      saveSettings();
+    }
+
+    function updateVibrateSetting(checked) {
+      markUserInteraction();
+      settings.vibrate = !!checked;
+      saveSettings();
+    }
+
+    function updateVoiceSpeakSetting(checked) {
+      markUserInteraction();
+      settings.voiceSpeak = !!checked;
+      saveSettings();
+    }
+
+    function selectBuiltInRingtone(val) {
+      markUserInteraction();
+      settings.ringtone = val;
+      settings.customRingtoneDataUrl = '';
+      settings.customRingtoneName = '';
+      saveSettings();
+      applySettingsToUI();
+    }
+
+    function handlePhoneRingtoneUpload(event) {
+      markUserInteraction();
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        settings.customRingtoneDataUrl = reader.result;
+        settings.customRingtoneName = file.name;
+        saveSettings();
+        applySettingsToUI();
+        showToast(`Loaded: ${file.name}`);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateDailyMoveToggle(checked) {
+      markUserInteraction();
+      settings.dailyMoveEnabled = !!checked;
+      saveSettings();
+    }
+
+    function updateDailyMoveTime(val) {
+      markUserInteraction();
+      settings.dailyMoveTime = val || '08:00';
+      settings.lastMorningMoveDate = '';
+      saveSettings();
+    }
+
+    function armBackgroundKeepAlive() {
+      const bg = document.getElementById('bgKeepAlive');
+      if (bg && bg.paused) {
+        bg.volume = 0.02;
+        bg.play().catch(() => {});
+      }
+    }
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) {
+          try { audioCtx = new Ctx(); } catch (e) { audioCtx = null; }
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function startRingtoneLoop() {
+      stopAllRingtoneLoops();
+      armBackgroundKeepAlive();
+      ensureAudioContext();
+
+      const volRatio = Math.max(0.15, Math.min(1, settings.volume / 100));
+
+      if (settings.customRingtoneDataUrl) {
+        const player = document.getElementById('customAudioPlayer');
+        player.src = settings.customRingtoneDataUrl;
+        player.volume = volRatio;
+        player.play().catch(() => {});
+      } else {
+        const builtInPlayer = document.getElementById('builtInAudioPlayer');
+        builtInPlayer.src = getWavForRingtone(settings.ringtone, settings.volume);
+        builtInPlayer.volume = volRatio;
+        builtInPlayer.play().catch(() => {});
+
+        ringtoneInterval = setInterval(() => {
+          if (builtInPlayer.paused) {
+            builtInPlayer.play().catch(() => {});
+          }
+          safeVibrate([300, 150, 300]);
+        }, 1200);
+      }
+      safeVibrate([400, 200, 400]);
+    }
+
+    function stopAllRingtoneLoops() {
+      if (ringtoneInterval) {
+        clearInterval(ringtoneInterval);
+        ringtoneInterval = null;
+      }
+      const builtInPlayer = document.getElementById('builtInAudioPlayer');
+      builtInPlayer.pause();
+      builtInPlayer.currentTime = 0;
+
+      const player = document.getElementById('customAudioPlayer');
+      player.pause();
+      player.currentTime = 0;
+
+      if (window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function testSelectedRingtone() {
+      markUserInteraction();
+      startRingtoneLoop();
+      if (settings.voiceSpeak) {
+        speakTaskName('Test alarm speaker check');
+      }
+    }
+
+    function speakTaskName(text) {
+      if (!settings.voiceSpeak || !window.speechSynthesis || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const targetLang = detectKeypadOrTextLang(text);
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = targetLang;
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const matchedVoice = voices.find(v => v.lang && v.lang.toLowerCase() === targetLang.toLowerCase()) ||
+                             voices.find(v => v.lang && v.lang.toLowerCase().startsWith(targetLang.split('-')[0].toLowerCase()));
+        if (matchedVoice) {
+          utter.voice = matchedVoice;
+          utter.lang = matchedVoice.lang;
+        }
+        utter.volume = Math.max(0.1, Math.min(1, settings.volume / 100));
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function triggerTaskAlarm(task, sendNotif = true) {
+      activeAlarmTaskId = task.id;
+      closeAllOverlays(true);
+      const formattedTime = task.alarmTime ? formatTime12Hour(task.alarmTime) : getCurrentHHMM();
+      document.getElementById('ringingTaskTimeBadge').textContent = formattedTime;
+      document.getElementById('ringingTaskText').textContent = `[${task.box.toUpperCase()}] ${task.text}`;
+      renderMoveTasksList('alarmMoveListContainer');
+      document.getElementById('backdrop').classList.add('active');
+      document.getElementById('alarmModal').classList.add('active');
+      startRingtoneLoop();
+      speakTaskName(task.text);
+
+      if (sendNotif) {
+        pushScreenNotification(
+          `⏰ ${task.box.toUpperCase()} Alarm (${formattedTime})`,
+          `${task.box.toUpperCase()}: ${task.text}`,
+          `#alarm=${task.id}`
+        );
+      }
+    }
+
+    function stopAlarm() {
+      markUserInteraction();
+      stopAllRingtoneLoops();
+      resetAlertTitle();
+      document.getElementById('alarmModal').classList.remove('active');
+      document.getElementById('backdrop').classList.remove('active');
+      if (activeAlarmTaskId) {
+        const t = tasks.find(item => item.id === activeAlarmTaskId);
+        if (t) t.alarmTime = '';
+        activeAlarmTaskId = null;
+        saveTasks();
+        renderAll();
+      }
+      try { window.history.replaceState(null, '', window.location.pathname); } catch (e) {}
+    }
+
+    function snoozeAlarm() {
+      markUserInteraction();
+      stopAllRingtoneLoops();
+      resetAlertTitle();
+      const mins = Number(document.getElementById('snoozeDuration').value || 5);
+      if (activeAlarmTaskId) {
+        const t = tasks.find(item => item.id === activeAlarmTaskId);
+        if (t) {
+          const future = new Date(Date.now() + mins * 60000);
+          t.alarmTime = `${String(future.getHours()).padStart(2, '0')}:${String(future.getMinutes()).padStart(2, '0')}`;
+          t.createdDate = `${future.getFullYear()}-${String(future.getMonth() + 1).padStart(2, '0')}-${String(future.getDate()).padStart(2, '0')}`;
+          t.lastTriggeredStamp = '';
+        }
+        activeAlarmTaskId = null;
+        saveTasks();
+        renderAll();
+      }
+      document.getElementById('alarmModal').classList.remove('active');
+      document.getElementById('backdrop').classList.remove('active');
+      showToast(`Snoozed for ${mins} min`);
+    }
+
+    function dismissMorningMoveAlarm() {
+      markUserInteraction();
+      stopAllRingtoneLoops();
+      resetAlertTitle();
+      document.getElementById('morningMovePromptModal').classList.remove('active');
+      document.getElementById('backdrop').classList.remove('active');
+    }
+
+    function acceptMorningMoveAlarm() {
+      markUserInteraction();
+      stopAllRingtoneLoops();
+      resetAlertTitle();
+      document.getElementById('morningMovePromptModal').classList.remove('active');
+      openMoveTasksModal();
+    }
+
+    function isTimeDueOrPassedToday(taskDate, alarmHHMM, nowDate, nowHHMM) {
+      if (!alarmHHMM || !/^\d{2}:\d{2}$/.test(alarmHHMM)) return false;
+      const effectiveDate = taskDate || nowDate;
+      if (effectiveDate > nowDate) return false;
+      if (effectiveDate < nowDate) return true;
+      return alarmHHMM <= nowHHMM;
+    }
+
+    function checkAlarmsTick() {
+      const today = getTodayDateStr();
+      const nowHHMM = getCurrentHHMM();
+      const stamp = `${today}_${nowHHMM}`;
+
+      if (!activeAlarmTaskId && !document.getElementById('alarmModal').classList.contains('active')) {
+        const dueTask = tasks.find(t =>
+          !t.completed &&
+          t.alarmTime &&
+          isTimeDueOrPassedToday(t.createdDate, t.alarmTime, today, nowHHMM) &&
+          t.lastTriggeredStamp !== stamp
+        );
+        if (dueTask) {
+          dueTask.lastTriggeredStamp = stamp;
+          saveTasks();
+          triggerTaskAlarm(dueTask, true);
+          return;
+        }
+      }
+
+      if (
+        settings.dailyMoveEnabled &&
+        settings.dailyMoveTime &&
+        settings.dailyMoveTime <= nowHHMM &&
+        settings.lastMorningMoveDate !== today &&
+        !document.getElementById('morningMovePromptModal').classList.contains('active')
+      ) {
+        settings.lastMorningMoveDate = today;
+        saveSettings();
+        closeAllOverlays(true);
+        document.getElementById('backdrop').classList.add('active');
+        document.getElementById('morningMovePromptModal').classList.add('active');
+        startRingtoneLoop();
+        pushScreenNotification(
+          `📋 Move Tasks Time (${formatTime12Hour(settings.dailyMoveTime)})`,
+          'Touch karke apne tasks ko quadrants mein move karein.',
+          '#move-tasks'
+        );
+      }
+    }
+
+    window.addEventListener('pointerdown', markUserInteraction, { once: false });
+    window.addEventListener('keydown', markUserInteraction, { once: false });
+    window.addEventListener('hashchange', () => {
+      if (!openDeepAlarmRoute()) handleRouteTarget();
+    });
+    window.addEventListener('pageshow', () => {
+      checkAlarmsTick();
+      requestScreenWakeLock();
+      ensureAudioContext();
+    });
+    window.addEventListener('focus', () => {
+      checkAlarmsTick();
+      ensureAudioContext();
+    });
+    if (window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = () => {};
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        checkAlarmsTick();
+        requestScreenWakeLock();
+        ensureAudioContext();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      initNativeAlarms();
+      if (!openDeepAlarmRoute()) handleRouteTarget();
+      checkAlarmsTick();
+      setInterval(checkAlarmsTick, 1000);
+    });
+  </script>
+</body>
+</html>
