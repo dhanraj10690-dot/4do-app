@@ -42,14 +42,11 @@ jobs:
               assert n > 0, 'Patch failed: ' + name
               f.write_text(text)
 
-          # Sound repeats until the notification is opened or cleared
           patch('LocalNotificationManager.java',
                 r'(\w+)\s*=\s*mBuilder\.build\(\);',
                 r'\g<0> \1.flags |= android.app.Notification.FLAG_INSISTENT;')
-          # Use alarm volume instead of notification volume
           patch('NotificationChannelManager.java', r'USAGE_NOTIFICATION\w*', 'USAGE_ALARM')
 
-          # Android keeps old channel settings, so use a new channel id
           p = pathlib.Path('android/app/src/main/assets/public/index.html')
           h = p.read_text()
           assert 'fourdo_alarm_v2' in h, 'Channel id not found'
