@@ -30,11 +30,73 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Make alarm ring until dismissed
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+          base = pathlib.Path('node_modules/@capacitor/local-notifications/android/src/main/java')
+
+          def patch(name, pattern, repl):
+              f = next(base.rglob(name))
+              text, n = re.subn(pattern, repl, f.read_text())
+              assert n > 0, 'Patch failed: ' + name
+              f.write_text(text)
+
+          # Sound repeats until the notification is opened or cleared
+          patch('LocalNotificationManager.java',
+                r'(\w+)\s*=\s*mBuilder\.build\(\);',
+                r'\g<0> \1.flags |= android.app.Notification.FLAG_INSISTENT;')
+          # Use alarm volume instead of notification volume
+          patch('NotificationChannelManager.java', r'USAGE_NOTIFICATION\w*', 'USAGE_ALARM')
+
+          # Android keeps old channel settings, so use a new channel id
+          p = pathlib.Path('android/app/src/main/assets/public/index.html')
+          h = p.read_text()
+          assert 'fourdo_alarm_v2' in h, 'Channel id not found'
+          p.write_text(h.replace('fourdo_alarm_v2', 'fourdo_alarm_v3'))
+          PY
+
       - name: Add Android permissions
         run: |
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.WAKE_LOCK" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <application#' $M
           cat $M
+
+      - name: Add 30 sec alarm ringtone
+        run: |
+          mkdir -p android/app/src/main/res/raw
+          python3 - <<'PY'
+          import wave, struct, math
+          rate = 22050
+          notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5]
+          note_len = 0.2
+          gap = 0.35
+          frames = bytearray()
+          total = 0.0
+          while total < 30.0:
+              for f in notes:
+                  n = int(rate * note_len)
+                  for i in range(n):
+                      env = 1 - (i / n) * 0.5
+                      v = math.sin(2 * math.pi * f * i / rate) * env * 0.85
+                      frames += struct.pack('<h', int(v * 32767))
+                  total += note_len
+              frames += b'\x00\x00' * int(rate * gap)
+              total += gap
+          w = wave.open('android/app/src/main/res/raw/alarm_tone.wav', 'wb')
+          w.setnchannels(1)
+          w.setsampwidth(2)
+          w.setframerate(rate)
+          w.writeframes(bytes(frames))
+          w.close()
+          print('alarm_tone.wav ready')
+          PY
+          ls -la android/app/src/main/res/raw
+
+      - name: Use fixed signing key
+        run: |
+          mkdir -p ~/.android
+          cp debug.keystore ~/.android/debug.keystore
 
       - name: Build APK
         run: |
